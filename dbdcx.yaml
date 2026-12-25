@@ -2,7 +2,7 @@ name: nifc
 title: "NIFC: U.S. Wildfires"
 description: >
   The current wildfires of the United States and their perimeters, from the National Interagency Fire Center.
-version: 0.0.1
+version: 0.0.2
 logo:
   light_theme: logo/light.svg
   dark_theme: logo/dark.svg
