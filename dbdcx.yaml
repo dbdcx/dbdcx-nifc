@@ -1,0 +1,60 @@
+name: nifc
+title: "NIFC: U.S. Wildfires"
+description: >
+  The current wildfires of the United States and their perimeters, from the National Interagency Fire Center.
+version: 0.0.1
+logo:
+  light_theme: logo/light.svg
+  dark_theme: logo/dark.svg
+  monochrome: logo/monochrome.svg
+
+functions:
+  - name: nifc_fire_incidents
+    kind: table
+    description: "Current wildfires, as points."
+    parameters:
+      - name: bbox
+        type: varchar
+      - name: where
+        type: varchar
+        optional: true
+      - name: max_allowable_offset
+        type: double
+        optional: true
+      - name: page_size
+        type: bigint
+        optional: true
+
+  - name: nifc_fire_perimeters
+    kind: table
+    description: "The perimeters of current wildfires."
+    parameters:
+      - name: bbox
+        type: varchar
+      - name: where
+        type: varchar
+        optional: true
+      - name: max_allowable_offset
+        type: double
+        optional: true
+      - name: page_size
+        type: bigint
+        optional: true
+
+examples:
+  - title: "Current wildfires, as points"
+    description: The first 10 rows in a bounding box.
+    function: nifc_fire_incidents
+    statements:
+      - |
+        SELECT *
+        FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0')
+        LIMIT 10
+  - title: "The perimeters of current wildfires"
+    description: The first 10 rows in a bounding box.
+    function: nifc_fire_perimeters
+    statements:
+      - |
+        SELECT *
+        FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0')
+        LIMIT 10
