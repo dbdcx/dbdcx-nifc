@@ -14,7 +14,7 @@ functions:
     description: "Current wildfires, as points."
     parameters:
       - name: bbox
-        type: varchar
+        type: {name: array, element: double}
       - name: where
         type: varchar
         optional: true
@@ -30,7 +30,7 @@ functions:
     description: "The perimeters of current wildfires."
     parameters:
       - name: bbox
-        type: varchar
+        type: {name: array, element: double}
       - name: where
         type: varchar
         optional: true
@@ -48,7 +48,7 @@ examples:
     statements:
       - |
         SELECT *
-        FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0')
+        FROM nifc_fire_incidents(ARRAY[-125.0, 24.0, -66.0, 50.0])
         LIMIT 10
   - title: "The perimeters of current wildfires"
     description: The first 10 rows in a bounding box.
@@ -56,5 +56,5 @@ examples:
     statements:
       - |
         SELECT *
-        FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0')
+        FROM nifc_fire_perimeters(ARRAY[-125.0, 24.0, -66.0, 50.0])
         LIMIT 10

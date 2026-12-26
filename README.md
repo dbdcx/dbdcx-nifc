@@ -12,7 +12,7 @@ A [dbdcx](https://github.com/dbdcx/dbdc-extension-sdk) extension. The current wi
 perimeters, from the National Interagency Fire Center. [More](docs/nifc.md).
 
 ```sql
-SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
+SELECT * FROM nifc_fire_incidents(ARRAY[-125.0, 24.0, -66.0, 50.0]) LIMIT 10
 ```
 
 ```sh

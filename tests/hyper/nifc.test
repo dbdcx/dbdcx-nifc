@@ -1,14 +1,14 @@
 # Hyper knows the columns of every function. No row is asked for, so no request is sent
 query N
-SELECT count(*) FROM (SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 0)
+SELECT count(*) FROM (SELECT * FROM nifc_fire_incidents(ARRAY[-125.0, 24.0, -66.0, 50.0]) LIMIT 0)
 ----
 0
 
 query N
-SELECT count(*) FROM (SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 0)
+SELECT count(*) FROM (SELECT * FROM nifc_fire_perimeters(ARRAY[-125.0, 24.0, -66.0, 50.0]) LIMIT 0)
 ----
 0
 
 # No bbox
-statement error 42P13 user
-SELECT * FROM nifc_fire_incidents('1,2,3')
+statement error 22000 user
+SELECT * FROM nifc_fire_incidents(ARRAY[1, 2, 3])

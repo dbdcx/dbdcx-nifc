@@ -16,8 +16,6 @@ Geometries are WKT. SQL casts them: `geometry::geography`.
 
 A value that does not have the type of its column is NULL.
 
-Times are as the source has them, many in milliseconds since 1970.
-
 ## Access
 
 The host has to grant the functions the origin `https://services3.arcgis.com`. In a browser the source also has to allow requests from other origins (CORS).
@@ -29,12 +27,12 @@ The host has to grant the functions the origin `https://services3.arcgis.com`. I
 `nifc_fire_incidents(bbox, where => …, max_allowable_offset => …, page_size => …)`: Current wildfires, as points.
 
 ```sql
-SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
+SELECT * FROM nifc_fire_incidents(ARRAY[-125.0, 24.0, -66.0, 50.0]) LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `bbox` | varchar | required | west,south,east,north in EPSG:4326 |
+| `bbox` | double[] | required | `ARRAY[west, south, east, north]` in EPSG:4326 |
 | `where` | varchar |  | ArcGIS WHERE clause on the layer's fields (not sent when NULL) |
 | `max_allowable_offset` | double | 0.0001 | simplify geometry by this many degrees (0.0001 is about 10 m); 0 for full detail; at least 0 |
 | `page_size` | bigint | 1000 | features per request (the service's maxRecordCount is 2000); at least 1 |
@@ -45,8 +43,8 @@ SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `SourceOID` | bigint | OBJECTID of the source record in the source dataset providing the attribution. |
 | `ABCDMisc` | varchar | USDA Forest Service FireCode used to track and compile initial attack suppression costs for size class A, B, C and D fires on Forest Service lands. |
 | `ADSPermissionState` | varchar | IRWIN authoritative-data-source permission state that decides which system may update the record: DEFAULT (CAD), ICS209, FIREREPORTING, CERTIFIED. |
-| `ContainmentDateTime` | bigint | Date and time the wildfire was declared contained (ms since epoch, UTC). |
-| `ControlDateTime` | bigint | Date and time the wildfire was declared under control (ms since epoch, UTC). |
+| `ContainmentDateTime` | timestamp with time zone | Date and time the wildfire was declared contained. |
+| `ControlDateTime` | timestamp with time zone | Date and time the wildfire was declared under control. |
 | `CreatedBySystem` | varchar | ArcGIS Server username of the system that created the IRWIN incident record (e.g. a CAD system, ics209, iffrs, IROC). |
 | `IncidentSize` | double | Reported size of the fire in acres; minimum 0.1. Used by the service's fall-off rules. |
 | `DiscoveryAcres` | double | Estimated acres burning when the fire was first reported, including unburned and unburnable islands inside the perimeter. |
@@ -55,7 +53,7 @@ SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `FinalAcres` | double | Reported final acreage of the incident. |
 | `FinalFireReportApprovedByTitle` | varchar | Title of the person who approved the final fire report for the incident. |
 | `FinalFireReportApprovedByUnit` | varchar | NWCG Unit ID of the person who approved the final fire report for the incident. |
-| `FinalFireReportApprovedDate` | bigint | Date the final fire report for the incident was approved (ms since epoch, UTC). |
+| `FinalFireReportApprovedDate` | timestamp with time zone | Date the final fire report for the incident was approved. |
 | `FireBehaviorGeneral` | varchar | General category of how the fire is currently reacting to fuel, weather and topography: Minimal, Moderate, Active, Extreme. |
 | `FireBehaviorGeneral1` | varchar | More specific category further describing the general fire behavior (first of three). |
 | `FireBehaviorGeneral2` | varchar | More specific category further describing the general fire behavior (second of three). |
@@ -65,9 +63,9 @@ SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `FireCauseSpecific` | varchar | Specific cause within the general cause, indicating more precisely the agency or circumstance that started the fire (e.g. Burn Barrel, Aircraft). |
 | `FireCode` | varchar | Interagency code used to track and compile emergency fire suppression costs for the incident. |
 | `FireDepartmentID` | varchar | U.S. Fire Administration (USFA) national fire department identifier, for departments that have no NWCG Unit ID. |
-| `FireDiscoveryDateTime` | bigint | Date and time the fire was reported as discovered or confirmed to exist; may serve as the start date (ms since epoch, UTC). |
+| `FireDiscoveryDateTime` | timestamp with time zone | Date and time the fire was reported as discovered or confirmed to exist; may serve as the start date. |
 | `FireMgmtComplexity` | varchar | Highest management complexity level used to manage the fire: Type 1-5 Incident, Type 1-3 Prescribed Fire, Complex Incident. |
-| `FireOutDateTime` | bigint | Date and time the fire was declared out (ms since epoch, UTC). |
+| `FireOutDateTime` | timestamp with time zone | Date and time the fire was declared out. |
 | `FireStrategyConfinePercent` | bigint | Percent of the incident area under the "Confine" suppression strategy. |
 | `FireStrategyFullSuppPercent` | bigint | Percent of the incident area under the "Full Suppression" strategy. |
 | `FireStrategyMonitorPercent` | bigint | Percent of the incident area under the "Monitor" strategy. |
@@ -75,9 +73,9 @@ SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `FSJobCode` | varchar | Forest Service job accounting code for the incident; usually shown as the 2-character prefix of the FireCode. |
 | `FSOverrideCode` | varchar | Forest Service override code for the incident, usually the 4-character suffix of the FireCode (e.g. 1502 when the FS assists DOI). |
 | `GACC` | varchar | Geographic Area Coordination Center at the point of origin, e.g. AICC (Alaska), EACC, GBCC, NRCC, NWCC, ONCC, OSCC, RMCC, SACC, SWCC, … |
-| `ICS209ReportDateTime` | bigint | Date and time of the latest approved ICS-209 report (ms since epoch, UTC). |
-| `ICS209ReportForTimePeriodFrom` | bigint | Start of the time period covered by the current ICS-209 submission (ms since epoch, UTC). |
-| `ICS209ReportForTimePeriodTo` | bigint | End of the time period covered by the current ICS-209 submission (ms since epoch, UTC). |
+| `ICS209ReportDateTime` | timestamp with time zone | Date and time of the latest approved ICS-209 report. |
+| `ICS209ReportForTimePeriodFrom` | timestamp with time zone | Start of the time period covered by the current ICS-209 submission. |
+| `ICS209ReportForTimePeriodTo` | timestamp with time zone | End of the time period covered by the current ICS-209 submission. |
 | `ICS209ReportStatus` | varchar | Version of the ICS-209 report: I = initial, U = update, F = final. |
 | `IncidentManagementOrganization` | varchar | Incident management organization assigned: Type 1/2/3 Team, Complex Incident Management Team, Type 3/4/5 IC, Area Command, NIMO, …; null if no team is assigned. |
 | `IncidentName` | varchar | Name assigned to the incident. |
@@ -87,7 +85,7 @@ SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `InitialLatitude` | double | Latitude of the initially reported point of origin (decimal degrees). |
 | `InitialLongitude` | double | Longitude of the initially reported point of origin (decimal degrees). |
 | `InitialResponseAcres` | double | Estimated acres burning when the incident commander arrived and did the initial size-up; minimum 0.1. |
-| `InitialResponseDateTime` | bigint | Date and time of the initial response, when the incident commander arrived and did the initial size-up (ms since epoch, UTC). |
+| `InitialResponseDateTime` | timestamp with time zone | Date and time of the initial response, when the incident commander arrived and did the initial size-up. |
 | `IrwinID` | varchar | Unique identifier of the incident record in IRWIN (Integrated Reporting of Wildland Fire Information). |
 | `IsFireCauseInvestigated` | bigint | Whether an investigation to determine the fire's cause is underway or completed (1 = yes, 0 = no). |
 | `IsFireCodeRequested` | bigint | Whether a FireCode needs to be generated for the incident (1 = yes, 0 = no). |
@@ -128,9 +126,9 @@ SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `WFDSSDecisionStatus` | varchar | State of the WFDSS decision for the incident: Approved Decision, Pending Decision, No Decision. |
 | `EstimatedFinalCost` | double | Estimated cost of the documented, approved incident strategy (USD); part of the strategic decision. |
 | `OrganizationalAssessment` | varchar | Recommended management organization from the Risk and Complexity Assessment, e.g. Type 1/2/3 Team, Type 3/4/5 IC, Complex IMT, NIMO; may differ from the current organization. |
-| `StrategicDecisionPublishDate` | bigint | Date agency administrators published (approved) the strategic decision document (ms since epoch, UTC). |
-| `CreatedOnDateTime_dt` | bigint | Date and time the IRWIN incident record was created (ms since epoch, UTC). |
-| `ModifiedOnDateTime_dt` | bigint | Date and time the IRWIN incident record was last modified (ms since epoch, UTC); used by the service's fall-off rules. |
+| `StrategicDecisionPublishDate` | timestamp with time zone | Date agency administrators published (approved) the strategic decision document. |
+| `CreatedOnDateTime_dt` | timestamp with time zone | Date and time the IRWIN incident record was created. |
+| `ModifiedOnDateTime_dt` | timestamp with time zone | Date and time the IRWIN incident record was last modified; used by the service's fall-off rules. |
 | `ActiveFireCandidate` | bigint |  |
 | `IsCpxChild` | bigint | Whether the incident is part of a complex (1 = yes, 0 = no). |
 | `CpxName` | varchar | Incident name of the parent complex. |
@@ -145,12 +143,12 @@ SELECT * FROM nifc_fire_incidents('-125.0,24.0,-66.0,50.0') LIMIT 10
 `nifc_fire_perimeters(bbox, where => …, max_allowable_offset => …, page_size => …)`: The perimeters of current wildfires.
 
 ```sql
-SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
+SELECT * FROM nifc_fire_perimeters(ARRAY[-125.0, 24.0, -66.0, 50.0]) LIMIT 10
 ```
 
 | Argument | Type | Default | |
 | --- | --- | --- | --- |
-| `bbox` | varchar | required | west,south,east,north in EPSG:4326 |
+| `bbox` | double[] | required | `ARRAY[west, south, east, north]` in EPSG:4326 |
 | `where` | varchar |  | ArcGIS WHERE clause on the layer's fields (not sent when NULL) |
 | `max_allowable_offset` | double | 0.0001 | simplify geometry by this many degrees (0.0001 is about 10 m); 0 for full detail; at least 0 |
 | `page_size` | bigint | 1000 | features per request (the service's maxRecordCount is 2000); at least 1 |
@@ -167,9 +165,9 @@ SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `poly_FeatureAccess` | varchar | Who may view the feature: Public, Cooperators, Incident, Restricted. This service only includes Public polygons. |
 | `poly_FeatureStatus` | varchar | Approval status of the source polygon; this service only includes Approved polygons. |
 | `poly_IsVisible` | varchar | Map display flag: Yes, No. This service only includes polygons set to Yes. |
-| `poly_CreateDate` | bigint | System date and time the source polygon record was created (ms since epoch, UTC). |
-| `poly_DateCurrent` | bigint | System date and time the source polygon record was last edited (ms since epoch, UTC). |
-| `poly_PolygonDateTime` | bigint | Date and time the polygon data was captured in the field (ms since epoch, UTC). |
+| `poly_CreateDate` | timestamp with time zone | System date and time the source polygon record was created. |
+| `poly_DateCurrent` | timestamp with time zone | System date and time the source polygon record was last edited. |
+| `poly_PolygonDateTime` | timestamp with time zone | Date and time the polygon data was captured in the field. |
 | `poly_IRWINID` | varchar | IRWIN ID stored in the polygon record. |
 | `poly_FORID` | varchar | FORID (Fire Occurrence Reporting id) stored in the polygon record. |
 | `poly_Acres_AutoCalc` | double | System-calculated area of the polygon in geodesic WGS84 acres. |
@@ -179,8 +177,8 @@ SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `attr_ABCDMisc` | varchar | USDA Forest Service FireCode used to track and compile initial attack suppression costs for size class A, B, C and D fires on Forest Service lands. |
 | `attr_ADSPermissionState` | varchar | IRWIN authoritative-data-source permission state that decides which system may update the record: DEFAULT (CAD), ICS209, FIREREPORTING, CERTIFIED. |
 | `attr_CalculatedAcres` | double | Acres calculated by technical means (e.g. infrared) from the fire's geospatial perimeter, including unburned and unburnable islands; minimum 0.1. |
-| `attr_ContainmentDateTime` | bigint | Date and time the wildfire was declared contained (ms since epoch, UTC). |
-| `attr_ControlDateTime` | bigint | Date and time the wildfire was declared under control (ms since epoch, UTC). |
+| `attr_ContainmentDateTime` | timestamp with time zone | Date and time the wildfire was declared contained. |
+| `attr_ControlDateTime` | timestamp with time zone | Date and time the wildfire was declared under control. |
 | `attr_CreatedBySystem` | varchar | ArcGIS Server username of the system that created the IRWIN incident record (e.g. a CAD system, ics209, iffrs, IROC). |
 | `attr_IncidentSize` | double | Reported size of the fire in acres; minimum 0.1. Used by the service's fall-off rules. |
 | `attr_DiscoveryAcres` | double | Estimated acres burning when the fire was first reported, including unburned and unburnable islands inside the perimeter. |
@@ -189,7 +187,7 @@ SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `attr_FinalAcres` | double | Reported final acreage of the incident. |
 | `attr_FFReportApprovedByTitle` | varchar | Title of the person who approved the final fire report for the incident. |
 | `attr_FFReportApprovedByUnit` | varchar | NWCG Unit ID of the person who approved the final fire report for the incident. |
-| `attr_FFReportApprovedDate` | bigint | Date the final fire report for the incident was approved (ms since epoch, UTC). |
+| `attr_FFReportApprovedDate` | timestamp with time zone | Date the final fire report for the incident was approved. |
 | `attr_FireBehaviorGeneral` | varchar | General category of how the fire is currently reacting to fuel, weather and topography: Minimal, Moderate, Active, Extreme. |
 | `attr_FireBehaviorGeneral1` | varchar | More specific category further describing the general fire behavior (first of three). |
 | `attr_FireBehaviorGeneral2` | varchar | More specific category further describing the general fire behavior (second of three). |
@@ -199,9 +197,9 @@ SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `attr_FireCauseSpecific` | varchar | Specific cause within the general cause, indicating more precisely the agency or circumstance that started the fire (e.g. Burn Barrel, Aircraft). |
 | `attr_FireCode` | varchar | Interagency code used to track and compile emergency fire suppression costs for the incident. |
 | `attr_FireDepartmentID` | varchar | U.S. Fire Administration (USFA) national fire department identifier, for departments that have no NWCG Unit ID. |
-| `attr_FireDiscoveryDateTime` | bigint | Date and time the fire was reported as discovered or confirmed to exist; may serve as the start date (ms since epoch, UTC). |
+| `attr_FireDiscoveryDateTime` | timestamp with time zone | Date and time the fire was reported as discovered or confirmed to exist; may serve as the start date. |
 | `attr_FireMgmtComplexity` | varchar | Highest management complexity level used to manage the fire: Type 1-5 Incident, Type 1-3 Prescribed Fire, Complex Incident. |
-| `attr_FireOutDateTime` | bigint | Date and time the fire was declared out (ms since epoch, UTC). |
+| `attr_FireOutDateTime` | timestamp with time zone | Date and time the fire was declared out. |
 | `attr_FireStrategyConfinePercent` | bigint | Percent of the incident area under the "Confine" suppression strategy. |
 | `attr_FireStrategyFullSuppPrcnt` | bigint | Percent of the incident area under the "Full Suppression" strategy. |
 | `attr_FireStrategyMonitorPercent` | bigint | Percent of the incident area under the "Monitor" strategy. |
@@ -209,9 +207,9 @@ SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `attr_FSJobCode` | varchar | Forest Service job accounting code for the incident; usually shown as the 2-character prefix of the FireCode. |
 | `attr_FSOverrideCode` | varchar | Forest Service override code for the incident, usually the 4-character suffix of the FireCode (e.g. 1502 when the FS assists DOI). |
 | `attr_GACC` | varchar | Geographic Area Coordination Center at the point of origin, e.g. AICC (Alaska), EACC, GBCC, NRCC, NWCC, ONCC, OSCC, RMCC, SACC, SWCC, … |
-| `attr_ICS209ReportDateTime` | bigint | Date and time of the latest approved ICS-209 report (ms since epoch, UTC). |
-| `attr_ICS209RptForTimePeriodFrom` | bigint | Start of the time period covered by the current ICS-209 submission (ms since epoch, UTC). |
-| `attr_ICS209RptForTimePeriodTo` | bigint | End of the time period covered by the current ICS-209 submission (ms since epoch, UTC). |
+| `attr_ICS209ReportDateTime` | timestamp with time zone | Date and time of the latest approved ICS-209 report. |
+| `attr_ICS209RptForTimePeriodFrom` | timestamp with time zone | Start of the time period covered by the current ICS-209 submission. |
+| `attr_ICS209RptForTimePeriodTo` | timestamp with time zone | End of the time period covered by the current ICS-209 submission. |
 | `attr_ICS209ReportStatus` | varchar | Version of the ICS-209 report: I = initial, U = update, F = final. |
 | `attr_IncidentManagementOrg` | varchar | Incident management organization assigned: Type 1/2/3 Team, Complex Incident Management Team, Type 3/4/5 IC, Area Command, NIMO, …; null if no team is assigned. |
 | `attr_IncidentName` | varchar | Name assigned to the incident. |
@@ -221,7 +219,7 @@ SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `attr_InitialLatitude` | double | Latitude of the initially reported point of origin (decimal degrees). |
 | `attr_InitialLongitude` | double | Longitude of the initially reported point of origin (decimal degrees). |
 | `attr_InitialResponseAcres` | double | Estimated acres burning when the incident commander arrived and did the initial size-up; minimum 0.1. |
-| `attr_InitialResponseDateTime` | bigint | Date and time of the initial response, when the incident commander arrived and did the initial size-up (ms since epoch, UTC). |
+| `attr_InitialResponseDateTime` | timestamp with time zone | Date and time of the initial response, when the incident commander arrived and did the initial size-up. |
 | `attr_IrwinID` | varchar | Unique identifier of the incident record in IRWIN (Integrated Reporting of Wildland Fire Information). |
 | `attr_IsFireCauseInvestigated` | bigint | Whether an investigation to determine the fire's cause is underway or completed (1 = yes, 0 = no). |
 | `attr_IsFireCodeRequested` | bigint | Whether a FireCode needs to be generated for the incident (1 = yes, 0 = no). |
@@ -263,9 +261,9 @@ SELECT * FROM nifc_fire_perimeters('-125.0,24.0,-66.0,50.0') LIMIT 10
 | `attr_WFDSSDecisionStatus` | varchar | State of the WFDSS decision for the incident: Approved Decision, Pending Decision, No Decision. |
 | `attr_EstimatedFinalCost` | double | Estimated cost of the documented, approved incident strategy (USD); part of the strategic decision. |
 | `attr_OrganizationalAssessment` | varchar | Recommended management organization from the Risk and Complexity Assessment, e.g. Type 1/2/3 Team, Type 3/4/5 IC, Complex IMT, NIMO; may differ from the current organization. |
-| `attr_StratDecisionPublishDate` | bigint | Date agency administrators published (approved) the strategic decision document (ms since epoch, UTC). |
-| `attr_CreatedOnDateTime_dt` | bigint | Date and time the IRWIN incident record was created (ms since epoch, UTC). |
-| `attr_ModifiedOnDateTime_dt` | bigint | Date and time the IRWIN incident record was last modified (ms since epoch, UTC); used by the service's fall-off rules. |
+| `attr_StratDecisionPublishDate` | timestamp with time zone | Date agency administrators published (approved) the strategic decision document. |
+| `attr_CreatedOnDateTime_dt` | timestamp with time zone | Date and time the IRWIN incident record was created. |
+| `attr_ModifiedOnDateTime_dt` | timestamp with time zone | Date and time the IRWIN incident record was last modified; used by the service's fall-off rules. |
 | `attr_Source` | varchar | Source dataset of the record's attribution (e.g. IRWIN). |
 | `attr_ActiveFireCandidate` | bigint |  |
 | `attr_IsCpxChild` | bigint | Whether the incident is part of a complex (1 = yes, 0 = no). |
